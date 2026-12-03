@@ -138,9 +138,8 @@ function $(s){return document.querySelector(s)}
 
 $("#moodGrid").innerHTML=MOODS.map(function(m){
   return '<article class="mood" style="--c:'+m.c+'"><div class="ico"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">'+m.ico+'</svg></div><h3>'+m.en+'</h3><p class="th">'+m.th+'</p><p>'+m.d+'</p></article>';
-}).join("");
+}).join("")
 
-function bottle(c,ml){
   var h=ml===30?150:200, y=220-h;
   return '<svg viewBox="0 0 120 240" aria-hidden="true"><rect x="46" y="'+(y-36)+'" width="28" height="14" rx="2" fill="#c9ccd0"/><rect x="40" y="'+(y-22)+'" width="40" height="22" rx="2" fill="#9ea3a8"/><rect x="26" y="'+y+'" width="68" height="'+h+'" rx="5" fill="'+c+'" fill-opacity=".55" stroke="'+c+'" stroke-opacity=".8"/><rect x="36" y="'+(y+h*.3)+'" width="48" height="'+(h*.38)+'" fill="#f1eee8"/><text x="60" y="'+(y+h*.3+16)+'" text-anchor="middle" font-family="Georgia,serif" font-size="8" fill="#222">BODY</text><text x="60" y="'+(y+h*.3+27)+'" text-anchor="middle" font-family="Georgia,serif" font-size="8" fill="#222">SCENT</text><text x="60" y="'+(y+h*.3+'0'*0+h*.38-6)+'" text-anchor="middle" font-family="Arial,sans-serif" font-size="5" fill="#555">'+ml+'ml</text></svg>';
 }
@@ -181,5 +180,125 @@ function route(){
 window.addEventListener("hashchange",route);
 renderFilters();renderCards();route();
 </script>
+  <style>
+  #cart{cursor:pointer}
+  #orderModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;align-items:center;justify-content:center;padding:16px}
+  #orderModal.open{display:flex}
+  .om-box{background:#14120f;border:1px solid #8a7d6b;border-radius:14px;max-width:420px;width:100%;padding:20px;color:#f3ece0;font-family:inherit}
+  .om-box h3{margin:0 0 12px;color:#b89b6a;font-size:20px}
+  .om-list{max-height:140px;overflow-y:auto;border-top:1px solid #3a342b;border-bottom:1px solid #3a342b;padding:8px 0;margin-bottom:12px;font-size:14px}
+  .om-row{display:flex;justify-content:space-between;padding:4px 0}
+  .om-box input,.om-box textarea{width:100%;box-sizing:border-box;background:#000;border:1px solid #3a342b;border-radius:8px;color:#f3ece0;padding:10px;margin-bottom:10px;font-family:inherit;font-size:14px}
+  .om-btns{display:flex;gap:8px;margin-top:6px}
+  .om-btns button{flex:1;padding:11px;border-radius:8px;border:none;font-weight:600;cursor:pointer;font-family:inherit}
+  #omCancel{background:#26221c;color:#b9ad9a}
+  #omSubmit{background:#b89b6a;color:#000}
+</style>
+
+<div id="orderModal">
+  <div class="om-box">
+    <h3>ตะกร้าสินค้า & ยืนยันคำสั่งซื้อ</h3>
+    <div id="omItems" class="om-list"></div>
+    <div style="text-align:right;font-weight:600;margin-bottom:12px;color:#b89b6a">ยอดรวม: <span id="omTotal">0</span> บาท</div>
+    <input id="omName" type="text" placeholder="ชื่อ-นามสกุล ผู้รับ" required>
+    <input id="omPhone" type="tel" placeholder="เบอร์โทรศัพท์" required>
+    <textarea id="omAddr" rows="2" placeholder="ที่อยู่จัดส่ง (บ้านเลขที่ ถนน ตำบล อำเภอ จังหวัด รหัสไปรษณีย์)" required></textarea>
+    <div class="om-btns">
+      <button type="button" id="omCancel">ปิด / ล้างตะกร้า</button>
+      <button type="button" id="omSubmit">ยืนยันสั่งซื้อ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyzRMq-6K5UEuyLPQ5y5oL_0BD5oMkqNj8rfCNROp_iqz4cul-L0c1ogarF9IKMOC76Cw/exec";
+  let cartList = [];
+
+  document.getElementById("cards").addEventListener("click", function(e){
+    const b = e.target.closest(".buy");
+    if(!b) return;
+    const label = b.dataset.buy || "Body Scent";
+    const isLarge = label.includes("100");
+    const price = isLarge ? 199 : 89;
+    const sku = (label.split(" ")[0] + "-" + (isLarge ? "100ML" : "30ML")).toUpperCase();
+    const found = cartList.find(x => x.product === label);
+    if(found){ found.qty++; } else { cartList.push({ sku, product: label, qty: 1, price }); }
+  });
+
+  function renderOrderModal(){
+    const box = document.getElementById("omItems");
+    let total = 0;
+    if(!cartList.length){
+      box.innerHTML = "<div style='color:#b9ad9a;text-align:center;padding:12px'>ยังไม่มีสินค้าในตะกร้า</div>";
+    } else {
+      box.innerHTML = cartList.map(i => {
+        total += i.price * i.qty;
+        return `<div class="om-row"><span>${i.product} x${i.qty}</span><span>${i.price * i.qty} ฿</span></div>`;
+      }).join("");
+    }
+    document.getElementById("omTotal").textContent = total;
+  }
+
+  document.getElementById("cart").addEventListener("click", function(){
+    renderOrderModal();
+    document.getElementById("orderModal").classList.add("open");
+  });
+
+  document.getElementById("omCancel").addEventListener("click", function(){
+    if(cartList.length && confirm("ต้องการล้างสินค้าในตะกร้าหรือไม่?")){
+      cartList = [];
+      document.getElementById("cart").textContent = "0 ชิ้น";
+    }
+    document.getElementById("orderModal").classList.remove("open");
+  });
+
+  document.getElementById("omSubmit").addEventListener("click", async function(){
+    const name = document.getElementById("omName").value.trim();
+    const phone = document.getElementById("omPhone").value.trim();
+    const address = document.getElementById("omAddr").value.trim();
+    if(!cartList.length) return alert("กรุณาเลือกสินค้าลงตะกร้าก่อนครับ");
+    if(!name || !phone || !address) return alert("กรุณากรอกชื่อ เบอร์โทร และที่อยู่ให้ครบถ้วน");
+
+    const btn = this;
+    btn.disabled = true;
+    btn.textContent = "กำลังส่งออเดอร์...";
+
+    try {
+      for(const item of cartList){
+        const payload = {
+          sku: item.sku,
+          product: item.product,
+          item: item.product,
+          qty: item.qty,
+          quantity: item.qty,
+          price: item.price,
+          total: item.price * item.qty,
+          name: name,
+          customerName: name,
+          phone: phone,
+          address: address
+        };
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+      }
+      alert("สั่งซื้อสำเร็จ! ข้อมูลถูกบันทึกเรียบร้อยแล้ว");
+      cartList = [];
+      document.getElementById("cart").textContent = "0 ชิ้น";
+      document.getElementById("orderModal").classList.remove("open");
+    } catch(err) {
+      alert("เกิดข้อผิดพลาดในการส่งข้อมูล กรุณาลองใหม่อีกครั้ง");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "ยืนยันสั่งซื้อ";
+    }
+  });
+})();
+          </script>
+  
 </body>
 </html>
