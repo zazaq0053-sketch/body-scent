@@ -138,7 +138,11 @@ function $(s){return document.querySelector(s)}
 
 $("#moodGrid").innerHTML=MOODS.map(function(m){
   return '<article class="mood" style="--c:'+m.c+'"><div class="ico"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">'+m.ico+'</svg></div><h3>'+m.en+'</h3><p class="th">'+m.th+'</p><p>'+m.d+'</p></article>';
-}).join("")
+}).join("")}).join("");
+
+function bottle(c,ml){
+  var h=ml===30?150:200, y=220-h;
+  
 
   var h=ml===30?150:200, y=220-h;
   return '<svg viewBox="0 0 120 240" aria-hidden="true"><rect x="46" y="'+(y-36)+'" width="28" height="14" rx="2" fill="#c9ccd0"/><rect x="40" y="'+(y-22)+'" width="40" height="22" rx="2" fill="#9ea3a8"/><rect x="26" y="'+y+'" width="68" height="'+h+'" rx="5" fill="'+c+'" fill-opacity=".55" stroke="'+c+'" stroke-opacity=".8"/><rect x="36" y="'+(y+h*.3)+'" width="48" height="'+(h*.38)+'" fill="#f1eee8"/><text x="60" y="'+(y+h*.3+16)+'" text-anchor="middle" font-family="Georgia,serif" font-size="8" fill="#222">BODY</text><text x="60" y="'+(y+h*.3+27)+'" text-anchor="middle" font-family="Georgia,serif" font-size="8" fill="#222">SCENT</text><text x="60" y="'+(y+h*.3+'0'*0+h*.38-6)+'" text-anchor="middle" font-family="Arial,sans-serif" font-size="5" fill="#555">'+ml+'ml</text></svg>';
