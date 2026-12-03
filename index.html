@@ -137,8 +137,7 @@ var LS="https://fonts.googleapis.com";
 function $(s){return document.querySelector(s)}
 
 $("#moodGrid").innerHTML=MOODS.map(function(m){
-  return '<article class="mood" style="--c:'+m.c+'"><div class="ico"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">'+m.ico+'</svg></div><h3>'+m.en+'</h3><p class="th">'+m.th+'</p><p>'+m.d+'</p></article>';
-}).join("")}).join("");
+  return '<article class="mood" style="--c:'+m.c+'"><div class="ico"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">'+m.ico+'</svg></div><h3>'+m.en+'</h3><p class="th">'+m.th+'</p><p>'+m.d+'</p></article>';}).join("");
 
 function bottle(c,ml){
   var h=ml===30?150:200, y=220-h;
